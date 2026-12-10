@@ -1,0 +1,72 @@
+{
+  "kind": "logistic_regression",
+  "placeholder": false,
+  "source": "Trained on the public 'Medical Appointment No Shows' dataset (https://www.kaggle.com/datasets/joniarroba/noshowappointments), read from its OpenML mirror (https://www.openml.org/d/43439). OpenML lists the dataset's licence as CC BY-NC-SA 4.0, and this file is shared under the same licence. Demonstration only: not a UAE or pulmonology model.",
+  "trained_on": "2026-12-09",
+  "rows": 110516,
+  "holdout": {
+    "rows_train": 88412,
+    "rows_holdout": 22104,
+    "base_rate": 0.1845,
+    "auc": 0.6652,
+    "brier": 0.1448,
+    "calibration": [
+      {
+        "predicted": 0.123,
+        "observed": 0.085
+      },
+      {
+        "predicted": 0.152,
+        "observed": 0.115
+      },
+      {
+        "predicted": 0.179,
+        "observed": 0.154
+      },
+      {
+        "predicted": 0.227,
+        "observed": 0.259
+      },
+      {
+        "predicted": 0.37,
+        "observed": 0.309
+      }
+    ]
+  },
+  "numeric": {
+    "age": {
+      "mean": 37.085861,
+      "scale": 23.10436,
+      "coef": -0.172695
+    },
+    "lead_time_days": {
+      "mean": 10.184272,
+      "scale": 15.255132,
+      "coef": 0.408417
+    },
+    "prior_appointments": {
+      "mean": 1.270223,
+      "scale": 3.91353,
+      "coef": -0.048282
+    },
+    "prior_no_show_rate": {
+      "mean": 0.089057,
+      "scale": 0.250675,
+      "coef": 0.241096
+    },
+    "first_visit": {
+      "mean": 0.563683,
+      "scale": 0.495928,
+      "coef": 0.00127
+    }
+  },
+  "weekday": {
+    "0": -0.229284,
+    "1": -0.24231,
+    "2": -0.273058,
+    "3": -0.28008,
+    "4": -0.176851,
+    "5": 0.000978
+  },
+  "intercept": -1.201581
+}

@@ -1,0 +1,19 @@
+# What may enter the build. Everything else stays out, the secrets first of all.
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/hadir/
+!frontend/
+!data/models/
+
+frontend/node_modules/
+frontend/dist/
+frontend/e2e/
+frontend/screenshots/
+**/__pycache__/
+**/*.pyc
+**/.env
+**/.env.*
+**/*.db
+**/*.db-wal
+**/*.db-shm

@@ -1,0 +1,47 @@
+# The repository holds the app: the code, the data it loads and how to run it.
+# Every other file or folder at the top level stays local. To publish a new
+# top-level item, add it to this list.
+/*
+!/.gitattributes
+!/.gitignore
+!/.env.example
+!/Makefile
+!/README.md
+!/backend/
+!/data/
+!/frontend/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Private notes that must never be committed
+*_PRIVATE.md
+*.local.md
+private-names.txt
+
+# Data that must not be redistributed
+data/raw/
+
+# Local state
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/

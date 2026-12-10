@@ -1,0 +1,29 @@
+# Hadir on http://localhost:8000, from the repository root:
+#
+#   docker compose -f backend/compose.yaml up --build
+#
+# The settings and the keys come from .env, which is read when the container starts
+# and is never copied into the image. The clinic is kept in a volume, so stopping and
+# starting the container picks it up where it stopped.
+services:
+  hadir:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    env_file: ../.env
+    environment:
+      # Where things are inside the image. These win over the same names in .env.
+      STATIC_DIR: /app/frontend/dist
+      HADIR_DB: /data/hadir.db
+      # Plain http on this computer only. Behind https, remove COOKIE_SECURE and set
+      # ALLOWED_ORIGIN and APP_BASE_URL to the public address.
+      ALLOWED_ORIGIN: http://localhost:8000
+      COOKIE_SECURE: "false"
+    ports:
+      - "8000:8000"
+    volumes:
+      - hadir-data:/data
+    restart: unless-stopped
+
+volumes:
+  hadir-data:

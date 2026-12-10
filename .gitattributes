@@ -1,0 +1,8 @@
+# The same line endings on every machine, so a Windows checkout does not rewrite every file.
+* text=auto eol=lf
+
+*.png binary
+*.webm binary
+*.ico binary
+*.woff binary
+*.woff2 binary

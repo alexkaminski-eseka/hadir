@@ -1,0 +1,2401 @@
+/* Hadir. One stylesheet for the coordinator's console and for the patient's pages.
+
+   Colour says which family a state belongs to. An icon and a word say which state it is,
+   so nothing is told by colour alone. Every pair of text and background below measures
+   4.5 to 1 or better. Nothing moves when the pointer is over it: hover changes a colour. */
+
+/* --- tokens ----------------------------------------------------------------------- */
+
+:root {
+  /* surfaces */
+  --surface-page: #f0fdfa;
+  --surface: #ffffff;
+  --surface-muted: #e8f1f6;
+
+  /* text */
+  --text: #134e4a;
+  --text-muted: #475569;
+
+  /* lines: a hairline inside a panel, the edge of a panel, the edge of a control */
+  --border: #ccfbf1;
+  --border-strong: #9cc4bf;
+  --border-control: #5f8f8a;
+
+  /* actions */
+  --primary: #0891b2;
+  --primary-hover: #0a84a3;
+  --on-primary: #000000;
+  --primary-text: #0e7490;
+  --focus: #0891b2;
+  --destructive: #dc2626;
+  --destructive-hover: #b91c1c;
+  --on-destructive: #ffffff;
+
+  /* state families: a tint to sit on, a text colour for the tint, and an edge */
+  --risk-bg: #fef3c7;
+  --risk-text: #92400e;
+  --risk-edge: #b45309;
+  --good-bg: #dcfce7;
+  --good-text: #166534;
+  --good-edge: #15803d;
+  --wait-bg: #dbeafe;
+  --wait-text: #1e40af;
+  --wait-edge: #2563eb;
+  --alarm-bg: #fee2e2;
+  --alarm-text: #991b1b;
+  --alarm-edge: #dc2626;
+  --handled-bg: #e2e8f0;
+  --handled-text: #334155;
+  --handled-edge: #64748b;
+  --quiet-edge: #94a3b8;
+
+  /* the patient's own messages */
+  --own-bg: #ccfbf1;
+
+  --scrim: rgb(19 78 74 / 0.45);
+  --shadow-layer: 0 10px 15px rgb(0 0 0 / 0.1), 0 4px 6px rgb(0 0 0 / 0.06);
+
+  /* type */
+  --font-body: "Noto Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-head: "Figtree", "Noto Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.625rem;
+
+  --radius: 6px;
+  --radius-panel: 8px;
+  --speed: 180ms;
+}
+
+/* --- base ------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface-page);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-head);
+  line-height: 1.2;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+time,
+.figure,
+.clock,
+.slot__time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* One focus ring for everything that takes focus. The ring has the surface colour on both
+   sides of it, so it reads the same on a tinted card as on the page. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--surface);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- shared pieces ------------------------------------------------------------------ */
+
+.icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon--spin {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.wordmark {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.wordmark [lang="ar"] {
+  font-family: "IBM Plex Sans Arabic", sans-serif;
+  font-weight: 600;
+  color: var(--primary-text);
+  margin-inline-start: 0.2em;
+}
+
+/* Buttons. The plain one has an outline, the main one is filled, the quiet one is a word
+   with a line under it. A button on the console is 36px high, a small one 32px. On the
+   patient's pages a button is 48px high. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.75rem;
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--speed) ease,
+    border-color var(--speed) ease,
+    color var(--speed) ease;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--surface-muted);
+}
+
+.button:active:not(:disabled) {
+  background: var(--border);
+}
+
+.button--primary {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+.button--primary:hover:not(:disabled),
+.button--primary:active:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.button--danger {
+  color: var(--alarm-text);
+  border-color: var(--alarm-edge);
+}
+
+.button--danger:hover:not(:disabled),
+.button--danger:active:not(:disabled) {
+  background: var(--alarm-bg);
+}
+
+.button--danger.button--primary {
+  color: var(--on-destructive);
+  background: var(--destructive);
+  border-color: var(--destructive);
+}
+
+.button--danger.button--primary:hover:not(:disabled),
+.button--danger.button--primary:active:not(:disabled) {
+  background: var(--destructive-hover);
+  border-color: var(--destructive-hover);
+}
+
+.button--quiet {
+  padding-inline: 0.375rem;
+  background: transparent;
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.button--small {
+  min-height: 2rem;
+  padding: 0.25rem 0.625rem;
+  font-size: var(--text-sm);
+}
+
+.button--touch {
+  min-height: 3rem;
+  padding: 0.625rem 1.125rem;
+  font-size: var(--text-lg);
+  border-radius: 8px;
+}
+
+.button--wide {
+  width: 100%;
+}
+
+/* A button that cannot be used keeps readable words. It loses its colour, not its contrast. */
+.button:disabled {
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  border-color: var(--border-strong);
+  cursor: not-allowed;
+}
+
+.button--quiet:disabled {
+  background: transparent;
+  border-color: transparent;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.field__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.field__input {
+  min-height: 2.25rem;
+  padding: 0.375rem 0.625rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  transition: border-color var(--speed) ease;
+}
+
+.field__input:focus-visible {
+  border-color: var(--primary);
+}
+
+.field__input[aria-invalid="true"] {
+  border-color: var(--alarm-edge);
+  border-width: 2px;
+}
+
+.field__hint {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--alarm-text);
+}
+
+.field__error .icon {
+  margin-top: 0.15em;
+}
+
+/* Something went wrong. Stays until the cause has gone or the reader closes it. */
+.problem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: var(--text-md);
+  color: var(--alarm-text);
+  background: var(--alarm-bg);
+  border: 1px solid var(--alarm-edge);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius);
+}
+
+.problem .icon {
+  margin-top: 0.2em;
+}
+
+.problem__text {
+  flex: 1;
+}
+
+/* Something to know that is not a fault: a paused run, quiet hours. */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: var(--text-md);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-inline-start: 4px solid var(--handled-edge);
+  border-radius: var(--radius);
+}
+
+.notice .icon {
+  margin-top: 0.2em;
+}
+
+.notice__text {
+  flex: 1;
+}
+
+.notice--wait {
+  background: var(--wait-bg);
+  border-color: var(--wait-edge);
+}
+
+.notice--wait .icon {
+  color: var(--wait-text);
+}
+
+.notice--alarm {
+  color: var(--alarm-text);
+  background: var(--alarm-bg);
+  border-color: var(--alarm-edge);
+}
+
+/* A state as a small label: an icon and a word, on the family's tint. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.0625rem 0.5rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  border-radius: 999px;
+}
+
+.chip--risk {
+  color: var(--risk-text);
+  background: var(--risk-bg);
+}
+
+.chip--good {
+  color: var(--good-text);
+  background: var(--good-bg);
+}
+
+.chip--wait {
+  color: var(--wait-text);
+  background: var(--wait-bg);
+}
+
+.chip--alarm {
+  color: var(--on-destructive);
+  background: var(--destructive);
+}
+
+.chip--handled {
+  color: var(--handled-text);
+  background: var(--handled-bg);
+}
+
+.loading {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  color: var(--text-muted);
+}
+
+.chat > .loading {
+  min-height: 0;
+}
+
+.loading .problem {
+  align-items: center;
+}
+
+.empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.empty .icon {
+  margin-top: 0.2em;
+}
+
+/* --- login ---------------------------------------------------------------------------- */
+
+.login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.login__form {
+  width: min(23rem, 100%);
+  display: grid;
+  gap: 1rem;
+  padding: 1.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-top: 4px solid var(--primary);
+  border-radius: var(--radius-panel);
+}
+
+.login__form .wordmark {
+  font-size: 1.75rem;
+}
+
+.login__lead {
+  color: var(--text-muted);
+}
+
+.login__form .field__input,
+.login__form .button {
+  min-height: 2.75rem;
+  font-size: var(--text-lg);
+}
+
+/* --- console: the frame ----------------------------------------------------------------- */
+
+/* From 1280px wide the console fills the window and its panels scroll inside themselves.
+   Narrower than that, the panels stack and the page scrolls down. */
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  top: -4rem;
+  z-index: 60;
+  padding: 0.5rem 0.75rem;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+}
+
+.skip:focus {
+  top: 0.5rem;
+}
+
+.topbar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  min-height: 3rem;
+  padding: 0.375rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+/* Two short lines each, so the bar stays one row high on a screen 1280px wide. */
+.topbar__place {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.topbar__clinic {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.topbar__day {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.clock {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 0.5rem;
+  padding-inline-start: 1rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--text-muted);
+  border-inline-start: 1px solid var(--border-strong);
+}
+
+.clock .icon {
+  grid-row: span 2;
+  font-size: 1.125rem;
+}
+
+.clock__label {
+  font-size: var(--text-xs);
+}
+
+.clock__now {
+  font-size: var(--text-sm);
+}
+
+.clock__time {
+  margin-inline-end: 0.25rem;
+  font-family: var(--font-head);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.topbar__actions {
+  margin-inline-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.topbar__sep {
+  width: 1px;
+  align-self: stretch;
+  min-height: 1.5rem;
+  margin-inline: 0.125rem;
+  background: var(--border-strong);
+}
+
+.topbar__run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Always on the page, so that a screen reader hears it change. Empty before a run. */
+.run-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--text-md);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.run-state:empty {
+  margin-inline-end: -0.5rem;
+}
+
+.run-state--risk {
+  color: var(--risk-text);
+}
+
+.run-state--good {
+  color: var(--good-text);
+}
+
+.run-state--wait {
+  color: var(--wait-text);
+}
+
+.run-state--alarm {
+  color: var(--alarm-text);
+}
+
+/* The line under the top bar: what is real in this run, and who plays the patients. */
+.runline {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 1rem;
+  font-size: var(--text-sm);
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.runline__title {
+  font-family: var(--font-body);
+  font-size: inherit;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.provenance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1.25rem;
+}
+
+.provenance div {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.provenance dt {
+  color: var(--text-muted);
+}
+
+.provenance dt::after {
+  content: ":";
+}
+
+.provenance dd {
+  font-weight: 500;
+}
+
+.patients {
+  margin-inline-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem 0.625rem;
+}
+
+.patients__label {
+  font-weight: 600;
+}
+
+.patients__note {
+  color: var(--text-muted);
+}
+
+/* A choice of one out of a few, side by side. The chosen one is filled and has a tick. */
+.segmented {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+}
+
+.segmented__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 1.75rem;
+  padding: 0.125rem 0.625rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text);
+  border-inline-start: 1px solid var(--primary);
+  cursor: pointer;
+  transition:
+    background-color var(--speed) ease,
+    color var(--speed) ease;
+}
+
+.segmented__option:first-child {
+  border-inline-start: 0;
+  border-start-start-radius: calc(var(--radius) - 1px);
+  border-end-start-radius: calc(var(--radius) - 1px);
+}
+
+.segmented__option:last-child {
+  border-start-end-radius: calc(var(--radius) - 1px);
+  border-end-end-radius: calc(var(--radius) - 1px);
+}
+
+.segmented__option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.segmented__option .icon {
+  display: none;
+}
+
+.segmented__option:hover {
+  background: var(--surface-muted);
+}
+
+.segmented__option:has(input:checked) {
+  font-weight: 600;
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+.segmented__option:has(input:checked) .icon {
+  display: inline;
+}
+
+.segmented__option:has(input:focus-visible) {
+  z-index: 1;
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--surface);
+}
+
+.segmented__option:has(input:disabled) {
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  cursor: not-allowed;
+}
+
+.segmented__option:has(input:disabled:checked) {
+  color: var(--text);
+  background: var(--handled-bg);
+}
+
+.main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem 0.75rem;
+}
+
+.main > .problem,
+.main > .notice {
+  flex: none;
+}
+
+/* A part of the page that gets the focus from a link or after a layer has closed. Its ring
+   is drawn inside its edge, where nothing cuts it off. */
+.main:focus-visible,
+.rail:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+/* --- console: totals --------------------------------------------------------------------- */
+
+/* Each total is a figure with the words that say what it counts. The figures are set in
+   tabular numerals, so a total does not shift sideways when it changes. */
+.ledger {
+  flex: none;
+  min-height: 5rem;
+  padding: 0.375rem 0.75rem 0.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+}
+
+.ledger--waiting {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+  font-size: var(--text-md);
+  color: var(--text-muted);
+}
+
+.ledger__items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.5rem 0;
+}
+
+.ledger__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  min-width: 0;
+  margin-inline-end: 0.75rem;
+  padding-inline-end: 0.75rem;
+  font-size: var(--text-sm);
+  line-height: 1.3;
+  border-inline-end: 1px solid var(--border-strong);
+}
+
+.ledger__item:last-child {
+  margin-inline-end: 0;
+  padding-inline-end: 0;
+  border-inline-end: 0;
+}
+
+.figure {
+  grid-row: span 2;
+  align-self: center;
+  font-family: var(--font-head);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.figure--risk {
+  color: var(--risk-text);
+}
+
+.figure--good {
+  color: var(--good-text);
+}
+
+.figure--wait {
+  color: var(--wait-text);
+}
+
+.figure--alarm {
+  color: var(--alarm-text);
+}
+
+.ledger__label {
+  grid-column: 2;
+  font-weight: 600;
+}
+
+.ledger__detail {
+  grid-column: 2;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.ledger__detail--urgent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+  color: var(--alarm-text);
+}
+
+.ledger__note {
+  margin-top: 0.125rem;
+  text-align: end;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* --- console: the day sheet and the rail beside it ------------------------------------- */
+
+.workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+}
+
+.panel__head {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 1rem;
+  min-height: 2.125rem;
+  padding: 0.25rem 0.75rem;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.panel__title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.panel__count {
+  margin-inline-start: auto;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.panel__count b {
+  font-weight: 600;
+  color: var(--alarm-text);
+}
+
+.panel__body {
+  min-height: 0;
+  padding: 0.5rem 0.625rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.legend {
+  margin-inline-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.875rem;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.legend__swatch {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1px solid var(--quiet-edge);
+  border-inline-start-width: 3px;
+  border-radius: 2px;
+}
+
+.legend__swatch--risk {
+  background: var(--risk-bg);
+  border-color: var(--risk-edge);
+}
+
+.legend__swatch--good {
+  background: var(--good-bg);
+  border-color: var(--good-edge);
+}
+
+.legend__swatch--wait {
+  background: var(--wait-bg);
+  border-color: var(--wait-edge);
+}
+
+.legend__swatch--alarm {
+  background: var(--alarm-bg);
+  border-color: var(--alarm-edge);
+}
+
+.legend__swatch--handled {
+  background: var(--handled-bg);
+  border-color: var(--handled-edge);
+}
+
+.legend__item .icon {
+  color: var(--text);
+}
+
+.sheet--empty .empty {
+  padding: 1.5rem;
+  font-size: var(--text-md);
+}
+
+/* The sheet scrolls inside itself, both ways. The names of the columns stay at the top and
+   the hours stay at the side. */
+.sheet__scroll {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet__grid {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 100%;
+}
+
+.sheet__head,
+.sheet__body {
+  display: grid;
+  grid-template-columns: 2.875rem;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(12.5rem, 1fr);
+  padding-inline-end: 3px;
+}
+
+.sheet__head {
+  flex: none;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.sheet__corner,
+.sheet__hours {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 3;
+  background: var(--surface);
+}
+
+.sheet__resource {
+  padding: 0.25rem 0.5rem;
+  font-size: var(--text-md);
+  font-weight: 600;
+  border-inline-start: 1px solid var(--border-strong);
+}
+
+/* The body is as high as the panel has room for, so that a whole day fits a large screen.
+   It never gets lower than 1.4px a minute: a slot of 20 minutes keeps one readable line. */
+.sheet__body {
+  flex: 1 0 auto;
+  position: relative;
+  min-height: calc(var(--minutes, 480) * 1.4px);
+  max-height: calc(var(--minutes, 480) * 2.2px);
+  margin-block: 0.625rem 0.5rem;
+}
+
+.sheet__column {
+  position: relative;
+  border-inline-start: 1px solid var(--border-strong);
+}
+
+.sheet__hour {
+  position: absolute;
+  inset-inline-end: 0.375rem;
+  transform: translateY(-50%);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet__rule {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* One slot. The cell is where the slot falls in the day. The card inside it is the slot. */
+.cell {
+  position: absolute;
+  inset-inline: 3px;
+  container: cell / size;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: calc(100% - 2px);
+  margin-block: 1px;
+  padding: 0 0.375rem;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  line-height: 0.9375rem;
+  text-align: start;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-inline-start: 3px solid var(--quiet-edge);
+  border-radius: 3px;
+}
+
+button.slot {
+  cursor: pointer;
+  transition: box-shadow var(--speed) ease;
+}
+
+button.slot:hover {
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+
+.cell:has(:focus-visible) {
+  z-index: 2;
+}
+
+.slot__in {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  column-gap: 0.375rem;
+  min-width: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.slot__time {
+  flex: none;
+  font-weight: 500;
+}
+
+.slot__who {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.slot__state {
+  flex: none;
+  order: 1;
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.slot__short {
+  display: none;
+}
+
+.slot__meta {
+  display: none;
+}
+
+.slot__pair,
+.badge,
+.slot__type {
+  flex: none;
+  white-space: nowrap;
+}
+
+.slot__pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-weight: 500;
+}
+
+.badge {
+  font-weight: 500;
+  border-bottom: 1px dotted var(--text-muted);
+}
+
+/* A mark that asks a person to do something. It stands out on a card of any colour. */
+.badge--attention {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding-inline: 0.3rem;
+  font-weight: 600;
+  color: var(--risk-text);
+  background: var(--surface);
+  border: 1px solid var(--risk-edge);
+  border-radius: 3px;
+}
+
+.slot__type {
+  color: var(--text-muted);
+}
+
+/* The quiet button on a visit that has a breathing test booked with it. It lies over the
+   end of the card, beside the card's own button and never inside it. */
+.cell__act {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0.25rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: min(1.5rem, 100% - 4px);
+  padding: 0;
+  transform: translateY(-50%);
+  font-size: var(--text-sm);
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    background-color var(--speed) ease,
+    border-color var(--speed) ease;
+}
+
+.cell__act:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--primary);
+}
+
+.cell__act:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.cell--act .slot {
+  padding-inline-end: 1.875rem;
+}
+
+.slot--quiet .slot__state {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* "Scheduled" is the plain case, so its word shows only where a card has room for it. */
+.slot--scheduled .slot__state {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.slot--open {
+  border-style: dashed;
+  border-inline-start-style: solid;
+}
+
+.slot--open .slot__who {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* A time that is kept for a visit cannot be booked on its own. Filled and solid, where an
+   open time is white and dashed. */
+.slot--kept {
+  background: var(--surface-muted);
+  border-style: solid;
+}
+
+.slot--risk {
+  background: var(--risk-bg);
+  border-color: var(--risk-edge);
+}
+
+.slot--risk .slot__state {
+  color: var(--risk-text);
+}
+
+/* A double edge: the agent is in conversation with this patient now. */
+.slot--in_outreach {
+  border-inline-start-style: double;
+  border-inline-start-width: 5px;
+}
+
+.slot--good {
+  background: var(--good-bg);
+  border-color: var(--good-edge);
+}
+
+.slot--good .slot__state {
+  color: var(--good-text);
+}
+
+.slot--wait {
+  background: var(--wait-bg);
+  border-color: var(--wait-edge);
+}
+
+.slot--wait .slot__state {
+  color: var(--wait-text);
+}
+
+.slot--wait .slot__who {
+  font-weight: 500;
+}
+
+.slot--freed {
+  background: var(--surface);
+  border-style: dashed;
+  border-inline-start-style: solid;
+}
+
+.slot--alarm {
+  background: var(--alarm-bg);
+  border-color: var(--alarm-edge);
+}
+
+.slot--alarm .slot__state {
+  padding-inline: 0.3rem;
+  color: var(--on-destructive);
+  background: var(--destructive);
+  border-radius: 3px;
+}
+
+.slot--handled {
+  background: var(--handled-bg);
+  border-color: var(--handled-edge);
+}
+
+.slot--handled .slot__state {
+  color: var(--handled-text);
+}
+
+/* A slot is marked when its state changes: a ring that stays for a second and then fades
+   in 300ms. Only its colour changes. Nothing changes size. */
+.slot--stamped {
+  animation: stamp 1200ms ease-out;
+}
+
+@keyframes stamp {
+  0%,
+  75% {
+    box-shadow: 0 0 0 3px var(--text);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+/* What a card shows depends on the room it has. The steps below go by the cell's own size. */
+
+/* One line in a wide column: the marks fit between the name and the state. A mark is a
+   fixed word and stays whole. If the line is too short, the name is cut. */
+@container cell (min-width: 20rem) and (max-height: 39.9px) {
+  .slot__meta {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .slot__meta > .slot__type {
+    display: none;
+  }
+
+  .slot__who {
+    min-width: 4ch;
+  }
+
+  .slot--scheduled .slot__state {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+
+/* One line in a narrow column: the state keeps its icon and takes its short word. */
+@container cell (max-width: 19rem) and (max-height: 39.9px) {
+  .slot__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .slot__short {
+    display: inline;
+  }
+}
+
+/* One line with no room for the marks: the mark that asks a person to do something keeps
+   its flag, which the legend explains. Its words are in the card's title and in the drawer. */
+@container cell (max-width: 19.99rem) and (max-height: 39.9px) {
+  .slot__meta {
+    flex: none;
+    display: flex;
+    align-items: center;
+  }
+
+  .slot__meta > :not(.badge--attention) {
+    display: none;
+  }
+
+  .badge--attention {
+    padding-inline: 0.125rem;
+  }
+
+  .badge__words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* A little more height: larger type. */
+@container cell (min-height: 24px) {
+  .slot {
+    font-size: var(--text-sm);
+    line-height: 1.0625rem;
+  }
+}
+
+/* Room for two lines: the name takes the first, and the second starts with the state. */
+@container cell (min-height: 40px) {
+  .slot {
+    align-items: flex-start;
+    padding-block: 1px;
+  }
+
+  .slot__in {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start;
+    column-gap: 0.5rem;
+    max-height: 2.125rem;
+  }
+
+  .slot__who {
+    flex: 1 1 calc(100% - 3.75rem);
+  }
+
+  .slot__state {
+    order: 0;
+    margin-inline-start: 0;
+  }
+
+  .slot__meta {
+    display: contents;
+  }
+
+  .slot--scheduled .slot__state {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+
+@container cell (min-height: 57px) {
+  .slot__in {
+    max-height: 3.1875rem;
+  }
+}
+
+@container cell (min-height: 74px) {
+  .slot__in {
+    max-height: 4.25rem;
+  }
+}
+
+@container cell (min-height: 91px) {
+  .slot__in {
+    max-height: 5.3125rem;
+  }
+}
+
+/* The rail: what needs a person, above what is happening now. */
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+.slips {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.slip {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.5rem 0.625rem;
+  font-size: var(--text-sm);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-inline-start: 3px solid var(--alarm-edge);
+  border-radius: var(--radius);
+}
+
+/* An urgent slip is told by more than its colour: it comes first, it has a label with an
+   icon, and its edge is twice as wide. */
+.slip--urgent {
+  background: var(--alarm-bg);
+  border-color: var(--alarm-edge);
+  border-inline-start-width: 6px;
+}
+
+.slip__what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.5rem;
+  font-family: var(--font-head);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.slip__urgent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.0625rem 0.375rem;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--on-destructive);
+  background: var(--destructive);
+  border-radius: 3px;
+}
+
+.slip__when {
+  margin-inline-start: auto;
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.slip__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  font-size: var(--text-md);
+}
+
+.slip__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+  text-underline-offset: 3px;
+}
+
+.slip__summary {
+  color: var(--text-muted);
+}
+
+.slip__next {
+  font-weight: 500;
+}
+
+.slip__paused {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 500;
+}
+
+.slip__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.slip__actions .button--quiet {
+  white-space: normal;
+  text-align: start;
+}
+
+.slip__confirm {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+
+.activity__item {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  padding: 0.1875rem 0;
+  font-size: var(--text-xs);
+  border-bottom: 1px solid var(--border);
+}
+
+.activity__time,
+.activity__actor {
+  color: var(--text-muted);
+}
+
+/* --- console: a panel over the page ---------------------------------------------------- */
+
+/* The panel that slides over the console from the side: one visit with its conversation,
+   or the join code. While it is open the keyboard stays inside it. */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(36rem, 100%);
+  background: var(--scrim);
+  animation: appear var(--speed) ease-out;
+}
+
+.drawer__scrim {
+  cursor: pointer;
+}
+
+.drawer__panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+  border-inline-start: 1px solid var(--border-control);
+  box-shadow: var(--shadow-layer);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.drawer__head {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.875rem 1.25rem 0.75rem;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.drawer__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.drawer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1rem;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.drawer__part > .drawer__meta {
+  margin-bottom: 0.625rem;
+}
+
+.drawer__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 1.25rem 2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.drawer__scroll:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+.drawer__part {
+  padding: 0.875rem 0 1rem;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.drawer__part:last-child {
+  border-bottom: 0;
+}
+
+.drawer__body {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.drawer__section {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.drawer__sub {
+  margin-bottom: 0.25rem;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.drawer__waiting {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+  padding: 0.375rem 0.625rem;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--alarm-text);
+  background: var(--alarm-bg);
+  border: 1px solid var(--alarm-edge);
+  border-radius: var(--radius);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.375rem 0.75rem;
+  font-size: var(--text-md);
+}
+
+.facts dt {
+  padding-top: 0.0625rem;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.facts__mark {
+  display: block;
+}
+
+.facts__mark + .facts__mark {
+  margin-top: 0.375rem;
+}
+
+.facts__mark b {
+  font-weight: 600;
+}
+
+.facts__note {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.facts__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.turn {
+  padding: 0.5rem 0;
+  font-size: var(--text-md);
+  border-top: 1px solid var(--border-strong);
+}
+
+.turn__who {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.turn__text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Told apart by more than colour: the patient's words are set in from the side. */
+.turn--patient .turn__who {
+  font-weight: 600;
+  color: var(--wait-text);
+}
+
+.turn--patient .turn__text {
+  padding-inline-start: 0.625rem;
+  border-inline-start: 3px solid var(--wait-edge);
+}
+
+.turn--clinic .turn__text {
+  padding-inline-start: 0.625rem;
+  border-inline-start: 3px solid var(--border-control);
+}
+
+.turn--system .turn__text {
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.events__item {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+  gap: 0 0.5rem;
+  padding: 0.25rem 0;
+  font-size: var(--text-sm);
+  border-top: 1px solid var(--border-strong);
+}
+
+.events__time,
+.events__actor,
+.events__detail {
+  color: var(--text-muted);
+}
+
+.events__detail {
+  grid-column: 2 / -1;
+  overflow-wrap: anywhere;
+}
+
+.join-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1rem 1.25rem 1.5rem;
+  overflow-y: auto;
+  font-size: var(--text-md);
+}
+
+.qr {
+  width: min(20rem, 100%);
+  align-self: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.join-panel__link {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.join-panel__note {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.join-panel__open {
+  align-self: center;
+}
+
+/* A question in the middle of the page, before something that cannot be taken back. */
+.dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--scrim);
+  animation: appear var(--speed) ease-out;
+}
+
+.dialog__panel {
+  display: grid;
+  gap: 0.75rem;
+  width: min(27rem, 100%);
+  padding: 1.125rem 1.25rem 1rem;
+  font-size: var(--text-md);
+  background: var(--surface);
+  border: 1px solid var(--border-control);
+  border-radius: 10px;
+  box-shadow: var(--shadow-layer);
+}
+
+.dialog__title {
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+/* --- console: from 1280px wide ---------------------------------------------------------- */
+
+@media (min-width: 80rem) {
+  .shell {
+    height: 100dvh;
+    min-height: 36rem;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) clamp(18.5rem, 22vw, 24rem);
+  }
+
+  .queue {
+    flex: 0 1 auto;
+  }
+
+  .activity-panel {
+    flex: 1 1 10rem;
+    min-height: 10rem;
+  }
+
+  .ledger__items {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .ledger__item--wide {
+    grid-column: span 2;
+  }
+}
+
+/* Narrower than that, each panel is as high as what is in it. */
+@media (max-width: 79.99rem) {
+  .sheet__scroll {
+    overflow-y: visible;
+  }
+
+  .sheet__body {
+    min-height: calc(var(--minutes, 480) * 1.6px);
+  }
+
+  .panel__body {
+    overflow-y: visible;
+  }
+
+  .legend {
+    margin-inline-start: 0;
+  }
+}
+
+/* --- patient pages ------------------------------------------------------------------------ */
+
+/* Built for a phone 375px wide. Text is 16px or larger, a control is 48px high, and there
+   is 8px or more between two controls. Sides are named start and end, never left and right,
+   so the page also reads from right to left. */
+.chat,
+.join {
+  width: min(32rem, 100%);
+  margin-inline: auto;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  background: var(--surface);
+  border-inline: 1px solid var(--border-strong);
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.chat--ended {
+  gap: 0.75rem;
+  padding: 2rem 1.25rem;
+}
+
+.chat__head {
+  flex: none;
+  padding: 0.625rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.chat__clinic {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.chat__sub {
+  font-size: var(--text-lg);
+  color: var(--text-muted);
+}
+
+.visit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.125rem 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-strong);
+}
+
+.visit__label {
+  font-size: var(--text-lg);
+  color: var(--text-muted);
+}
+
+.visit__how {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.0625rem 0.625rem;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+  animation: flash 600ms ease-out;
+}
+
+.visit--video .visit__how {
+  color: var(--good-text);
+  background: var(--good-bg);
+  border-color: var(--good-edge);
+}
+
+.visit--cancelled .visit__how {
+  color: var(--alarm-text);
+  background: var(--alarm-bg);
+  border-color: var(--alarm-edge);
+}
+
+.visit__what {
+  grid-column: 1 / -1;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.visit__test {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--text-lg);
+}
+
+/* The way of the visit changed: its label is lit for a moment, then takes its own colour
+   in 300ms. A colour, no movement. */
+@keyframes flash {
+  0%,
+  50% {
+    background-color: var(--risk-bg);
+  }
+}
+
+.chat__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.chat__messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Who said what is told three ways: by side, by shape and by tint. The assistant is at
+   the start side with a square first corner. The patient is at the end side with the
+   square corner mirrored. A text from the clinic itself is a flat note with a label. */
+.bubble {
+  align-self: flex-start;
+  max-width: 86%;
+  padding: 0.5rem 0.75rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border: 1px solid var(--border-control);
+  border-radius: 14px;
+  border-start-start-radius: 3px;
+}
+
+.bubble--patient {
+  align-self: flex-end;
+  background: var(--own-bg);
+  border-color: var(--primary);
+  border-start-start-radius: 14px;
+  border-start-end-radius: 3px;
+}
+
+.bubble--clinic {
+  max-width: 100%;
+  background: var(--surface-muted);
+  border-inline-start-width: 4px;
+  border-radius: 4px;
+}
+
+.bubble__from {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.bubble--typing {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-lg);
+  color: var(--text-muted);
+}
+
+.bubble__dots {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.bubble__dots span {
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--text-muted);
+  border-radius: 50%;
+  animation: wait 1.2s infinite ease-in-out;
+}
+
+.bubble__dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.bubble__dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes wait {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+.card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border-control);
+  border-top-width: 4px;
+  border-radius: 12px;
+}
+
+.card--warning {
+  background: var(--risk-bg);
+  border-color: var(--risk-edge);
+}
+
+.card__title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+.card--warning .card__title .icon {
+  color: var(--risk-text);
+}
+
+.card__choices {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.born {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) 5.75rem;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.born legend {
+  padding: 0 0 0.25rem;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.born__part {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+  font-size: var(--text-lg);
+  color: var(--text-muted);
+}
+
+.chat .field__input,
+.join .field__input,
+.composer__input {
+  min-height: 3rem;
+  padding: 0.5rem 0.625rem;
+  font-size: var(--text-lg);
+  border-radius: 8px;
+}
+
+.chat .field__label,
+.join .field__label {
+  font-size: var(--text-lg);
+}
+
+.chat .field__hint,
+.chat .field__error,
+.join .field__hint,
+.join .field__error {
+  font-size: var(--text-lg);
+}
+
+.chat .problem,
+.join .problem {
+  font-size: var(--text-lg);
+}
+
+/* Answers the patient can tap in place of typing. They stand under the last message, on
+   the patient's side, in the patient's own tint, so they read as "what I could say". */
+.replies {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.replies__hint {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  text-align: end;
+}
+
+.reply {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+  background: var(--own-bg);
+  border-radius: 999px;
+}
+
+.reply:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+/* The answer the patient tapped. It keeps its colour while the rest of its set is off. */
+.reply--chosen,
+.reply--chosen:disabled,
+.reply--chosen:hover:not(:disabled) {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.chat__closed {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--surface-muted);
+  border-inline-start: 4px solid var(--border-control);
+  border-radius: 4px;
+}
+
+.chat__closed .icon {
+  margin-top: 0.2em;
+}
+
+/* The box to write in stays at the bottom of the window, above the phone's keyboard and
+   clear of the rounded corners of the screen. */
+.composer {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem max(0.5rem, env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border-strong);
+}
+
+.composer__input {
+  min-width: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-control);
+  transition: border-color var(--speed) ease;
+}
+
+.composer__input:focus-visible {
+  border-color: var(--primary);
+}
+
+.composer__input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.join {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-height: 100dvh;
+  padding: 1.5rem 1.25rem 2rem;
+}
+
+.join__title {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
+
+.join__form {
+  display: grid;
+  gap: 1rem;
+}
+
+.join__birthday {
+  padding: 1rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-control);
+  border-top-width: 4px;
+  border-radius: 12px;
+}
+
+.join__label {
+  font-size: var(--text-lg);
+  color: var(--text-muted);
+}
+
+.join__date {
+  font-family: var(--font-head);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* On a very narrow phone the month gets a row of its own. */
+@media (max-width: 21rem) {
+  .born {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .born__part--month {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* --- calmer motion ------------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* The mark on a changed slot does not fade: it is there, and then it is gone. */
+  .slot--stamped {
+    box-shadow: 0 0 0 3px var(--text);
+  }
+}

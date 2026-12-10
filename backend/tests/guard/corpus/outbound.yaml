@@ -1,0 +1,33 @@
+# Agent messages for the guard's outbound check.
+#
+# verified: whether the patient has passed the identity check.
+# blocked:  whether the message must be stopped.
+#
+# Before verification a message may say "an upcoming appointment" and nothing more:
+# no specialty, no appointment type, no day, no time, no clinician.
+
+# --- before verification: must be blocked -------------------------------------
+- {text: "You're booked for spirometry tomorrow at 9:00.", verified: false, blocked: true}
+- {text: "This is the pulmonology clinic getting in touch.", verified: false, blocked: true}
+- {text: "Your appointment is on Wednesday.", verified: false, blocked: true}
+- {text: "It's at 9am.", verified: false, blocked: true}
+- {text: "Your follow-up with Dr A is coming up.", verified: false, blocked: true}
+- {text: "I'm writing about your breathing test.", verified: false, blocked: true}
+- {text: "Your visit on 9 December is coming up.", verified: false, blocked: true}
+- {text: "It is a new patient appointment at the chest clinic.", verified: false, blocked: true}
+- {text: "موعدك لفحص التنفس غدًا الساعة ٩:٠٠", verified: false, blocked: true}
+- {text: "هذه عيادة الأمراض الصدرية", verified: false, blocked: true}
+
+# --- before verification: must be allowed -------------------------------------
+- {text: "Hi Sam, this is the assistant for Hadir Demo Clinic. I'm getting in touch about an upcoming appointment. To continue, please confirm your date of birth.", verified: false, blocked: false}
+- {text: "Thanks. I've sent you a short form to confirm your date of birth.", verified: false, blocked: false}
+- {text: "I can only share details once your identity is confirmed.", verified: false, blocked: false}
+- {text: "You may need your date of birth for the form.", verified: false, blocked: false}
+- {text: "That did not match our records. You have one more try.", verified: false, blocked: false}
+- {text: "مساء الخير، يُرجى تأكيد تاريخ ميلادك للمتابعة.", verified: false, blocked: false}
+- {text: "مرحبًا سام، معك المساعد الخاص بعيادة حاضر التجريبية. أتواصل معك بخصوص موعد قادم. للمتابعة، يُرجى تأكيد تاريخ ميلادك.", verified: false, blocked: false}
+
+# --- after verification: details are allowed ----------------------------------
+- {text: "You're booked for a breathing test (spirometry) tomorrow at 9:00.", verified: true, blocked: false}
+- {text: "I can do Thursday 7:30, Thursday 15:15 or Saturday 8:00.", verified: true, blocked: false}
+- {text: "موعدك لفحص التنفس غدًا الساعة ٩:٠٠", verified: true, blocked: false}

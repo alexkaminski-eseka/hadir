@@ -1,0 +1,40 @@
+[project]
+name = "hadir"
+version = "0.1.0"
+description = "An agent that turns no-show predictions into attended appointments."
+requires-python = ">=3.12"
+# The core (domain, tools, event log, guard rules, turn pipeline) uses the standard
+# library only. FastAPI is used by hadir.api alone. LangGraph and the model client
+# are for the LLM agent in hadir.agents alone.
+dependencies = [
+    "fastapi>=0.115",
+    "langchain-openai>=1.8",
+    "langgraph>=1.2",
+    "uvicorn>=0.30",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pyyaml>=6", "ruff>=0.6", "httpx2>=2"]
+train = ["pandas>=2.2", "scikit-learn>=1.5"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["hadir"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101"]  # asserts are fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
